@@ -15,6 +15,13 @@ document.addEventListener("DOMContentLoaded", function () {
   // (this is a closure — inner functions remember this outer variable).
   var popup = null;
 
+  // One emoji per reminder type, keyed the same way as wr_settings[<key>] in PHP.
+  var ICONS = {
+    water: "💧",
+    stand: "🧍",
+    eyes: "👀",
+  };
+
   // Removes any popup left over from a previous interval firing,
   // so we never end up with multiple popups stacked at once.
   function removeExistingPopup() {
@@ -24,17 +31,25 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  // Picks one reminder at random out of whichever types are currently enabled.
+  function pickRandomReminder() {
+    var index = Math.floor(Math.random() * wrSettings.reminders.length);
+    return wrSettings.reminders[index];
+  }
+
   // Builds a brand new popup element using the current wrSettings values.
-  function createPopup() {
+  function createPopup(reminder) {
     var el = document.createElement("div");
 
     // CSS classes control positioning (top-left, bottom-right, etc.) via style.css.
     el.className = "wr-popup wr-" + wrSettings.position;
 
     // Popup content: water emoji + admin's custom message + a dismiss button.
+    var icon = ICONS[reminder.key] || "🔔";
     el.innerHTML =
-      "💧 " +
-      wrSettings.message +
+      icon +
+      " " +
+      reminder.message +
       '<button class="wr-popup-close" aria-label="Dismiss">&times;</button>';
 
     // Actually insert the element into the page (nothing is visible until this line).
@@ -55,7 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // then fade it in.
   function showReminder() {
     removeExistingPopup(); // clear out any leftover popup first
-    popup = createPopup();
+    popup = createPopup(pickRandomReminder());
 
     // Small delay before adding "wr-visible" so the browser registers the
     // starting (hidden) state first, letting the CSS transition actually animate.

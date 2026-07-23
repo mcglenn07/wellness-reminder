@@ -33,6 +33,26 @@ if ( ! class_exists( 'Wellness_Reminder_Settings' ) ) {
                 array( $this, 'wr_settings_validate' ) // Sanitize callback
             );
 
+            // Field: popup position
+            add_settings_field(
+                'wr_position',
+                esc_html__( 'Popup Position', 'wellness-reminder' ),
+                array( $this, 'wr_position_callback' ),
+                'wr_settings_page',
+                'wr_global_section',
+                array( 'label_for' => 'wr_position' )
+            );
+
+             // Field: reminder interval
+            add_settings_field(
+                'wr_interval',
+                esc_html__( 'Remind Every (minutes)', 'wellness-reminder' ),
+                array( $this, 'wr_interval_callback' ),
+                'wr_settings_page',
+                'wr_global_section',
+                array( 'label_for' => 'wr_interval' )
+            );
+
             add_settings_section(
                 'wr_global_section',
                 esc_html__( 'General Settings', 'wellness-reminder' ),
@@ -68,24 +88,60 @@ if ( ! class_exists( 'Wellness_Reminder_Settings' ) ) {
                 array( 'label_for' => 'wr_water_message' )
             );
 
-            // Field: water reminder interval
-            add_settings_field(
-                'wr_water_interval',
-                esc_html__( 'Remind Every (minutes)', 'wellness-reminder' ),
-                array( $this, 'wr_water_interval_callback' ),
-                'wr_settings_page',
-                'wr_water_section',
-                array( 'label_for' => 'wr_water_interval' )
+            // Section for the Stand reminder
+            add_settings_section(
+                'wr_stand_section',
+                esc_html__( 'Stand Reminder', 'wellness-reminder' ),
+                null,
+                'wr_settings_page'
             );
 
-            // Field: popup position
+            // Field: enable stand reminder
             add_settings_field(
-                'wr_position',
-                esc_html__( 'Popup Position', 'wellness-reminder' ),
-                array( $this, 'wr_position_callback' ),
+                'wr_stand_enabled',
+                esc_html__( 'Enable Stand', 'wellness-reminder' ),
+                array( $this, 'wr_stand_enabled_callback' ),
                 'wr_settings_page',
-                'wr_global_section',
-                array( 'label_for' => 'wr_position' )
+                'wr_stand_section',
+                array( 'label_for' => 'wr_stand_enabled' )
+            );
+
+            // Field: stand reminder message
+            add_settings_field(
+                'wr_stand_message',
+                esc_html__( 'Message', 'wellness-reminder' ),
+                array( $this, 'wr_stand_message_callback' ),
+                'wr_settings_page',
+                'wr_stand_section',
+                array( 'label_for' => 'wr_stand_message' )
+            );
+
+            // Section for the Eyes reminder
+            add_settings_section(
+                'wr_eyes_section',
+                esc_html__( 'Eye Rest Reminder', 'wellness-reminder' ),
+                null,
+                'wr_settings_page'
+            );
+
+            // Field: enable eyes reminder
+            add_settings_field(
+                'wr_eyes_enabled',
+                esc_html__( 'Enable Eyes', 'wellness-reminder' ),
+                array( $this, 'wr_eyes_enabled_callback' ),
+                'wr_settings_page',
+                'wr_eyes_section',
+                array( 'label_for' => 'wr_eyes_enabled' )
+            );
+
+            // Field: eyes reminder message
+            add_settings_field(
+                'wr_eyes_message',
+                esc_html__( 'Message', 'wellness-reminder' ),
+                array( $this, 'wr_eyes_message_callback' ),
+                'wr_settings_page',
+                'wr_eyes_section',
+                array( 'label_for' => 'wr_eyes_message' )
             );
         }
 
@@ -126,18 +182,92 @@ if ( ! class_exists( 'Wellness_Reminder_Settings' ) ) {
             <?php 
         }
 
+        /**
+         * Callback function that creates a checkbox field for the "Enable Stand" option in the plugin settings.
+         *
+         * @return void
+         */
+         public function wr_stand_enabled_callback( $args ) {
+            ?>
+            <input 
+                type="checkbox" 
+                name="wr_settings[stand][enabled]" 
+                id="wr_stand_enabled"
+                value="1" 
+                <?php 
+                if ( isset( self::$options['stand']['enabled'] ) ) {
+                    checked( 1, self::$options['stand']['enabled'], true );
+                }
+                ?>>
+            <label for="wr_stand_enabled"><?php _e( 'Whether to display stand reminders.', 'wellness-reminder' ); ?></label>
+            <?php 
+        }
+
+        /**
+         * Callback function to render the message field.
+         *
+         * @return void
+         */
+        public function wr_stand_message_callback( $args ) {
+            ?>
+            <input 
+                type="text" 
+                name="wr_settings[stand][message]" 
+                id="wr_stand_message"
+                value="<?php echo isset( self::$options['stand']['message'] ) ? esc_attr( self::$options['stand']['message'] ) : ''; ?>" 
+                />
+            <?php 
+        }
+
+        /**
+         * Callback function that creates a checkbox field for the "Enable Eyes" option in the plugin settings.
+         *
+         * @return void
+         */
+         public function wr_eyes_enabled_callback( $args ) {
+            ?>
+            <input 
+                type="checkbox" 
+                name="wr_settings[eyes][enabled]" 
+                id="wr_eyes_enabled"
+                value="1" 
+                <?php 
+                if ( isset( self::$options['eyes']['enabled'] ) ) {
+                    checked( 1, self::$options['eyes']['enabled'], true );
+                }
+                ?>>
+            <label for="wr_eyes_enabled"><?php _e( 'Whether to display eye rest reminders.', 'wellness-reminder' ); ?></label>
+            <?php 
+        }
+
+        /**
+         * Callback function to render the message field.
+         *
+         * @return void
+         */
+        public function wr_eyes_message_callback( $args ) {
+            ?>
+            <input 
+                type="text" 
+                name="wr_settings[eyes][message]" 
+                id="wr_eyes_message"
+                value="<?php echo isset( self::$options['eyes']['message'] ) ? esc_attr( self::$options['eyes']['message'] ) : ''; ?>" 
+                />
+            <?php 
+        }
+
          /**
          * Callback function to render the interval in minutes field.
          *
          * @return void
          */
-        public function wr_water_interval_callback( $args ) {
+        public function wr_interval_callback( $args ) {
             ?>
             <input 
                 type="number" 
-                name="wr_settings[water][interval_min]" 
-                id="wr_water_interval"
-                value="<?php echo isset( self::$options['water']['interval_min'] ) ? esc_attr( self::$options['water']['interval_min'] ) : ''; ?>" 
+                name="wr_settings[interval_min]" 
+                id="wr_interval"
+                value="<?php echo isset( self::$options['interval_min'] ) ? esc_attr( self::$options['interval_min'] ) : ''; ?>" 
                 />
             <?php 
         }
@@ -186,22 +316,71 @@ if ( ! class_exists( 'Wellness_Reminder_Settings' ) ) {
                     $validated_input['water']['message'] = esc_html__( 'Please drink water.', 'wellness-reminder' );
                 }
 
-                // Interval (minutes)
-                $validated_input['water']['interval_min'] = isset( $input['water']['interval_min'] )
-                    ? absint( $input['water']['interval_min'] )
-                    : 20;
-
                 // Enabled checkbox — unchecked boxes aren't submitted at all, so isset() tells us if it was checked.
                 $validated_input['water']['enabled'] = isset( $input['water']['enabled'] ) ? 1 : 0;
 
-            } else {
+            }// --- Water reminder ---
+             else {
                 $validated_input['water']['enabled'] = 0;
             }
+
+            // --- Stand Reminder ---
+            if ( isset( $input['stand'] ) ) {
+
+                // Message
+                if ( ! empty( $input['stand']['message'] ) ) {
+                    $validated_input['stand']['message'] = sanitize_text_field( $input['stand']['message'] );
+                } else {
+                    add_settings_error(
+                        'wr_settings',
+                        'wr_settings_stand_message_error',
+                        esc_html__( 'Message cannot be empty', 'wellness-reminder' ),
+                        'error'
+                    );
+                    $validated_input['stand']['message'] = esc_html__( 'Please stand up and stretch.', 'wellness-reminder' );
+                }
+
+                // Enabled checkbox — unchecked boxes aren't submitted at all, so isset() tells us if it was checked.
+                $validated_input['stand']['enabled'] = isset( $input['stand']['enabled'] ) ? 1 : 0;
+
+            }
+            else {
+                $validated_input['stand']['enabled'] = 0;
+            }
+
+            // --- Eyes Reminder
+            if ( isset( $input['eyes'] ) ) {
+
+                // Message
+                if ( ! empty( $input['eyes']['message'] ) ) {
+                    $validated_input['eyes']['message'] = sanitize_text_field( $input['eyes']['message'] );
+                } else {
+                    add_settings_error(
+                        'wr_settings',
+                        'wr_settings_eyes_message_error',
+                        esc_html__( 'Message cannot be empty', 'wellness-reminder' ),
+                        'error'
+                    );
+                    $validated_input['eyes']['message'] = esc_html__( 'Look away and rest your eyes for 20 seconds.', 'wellness-reminder' );
+                }
+
+                // Enabled checkbox — unchecked boxes aren't submitted at all, so isset() tells us if it was checked.
+                $validated_input['eyes']['enabled'] = isset( $input['eyes']['enabled'] ) ? 1 : 0;
+
+            }
+            else {
+                $validated_input['eyes']['enabled'] = 0;
+            }
+
 
             // --- Global position setting ---
             $validated_input['position'] = isset( $input['position'] )
                 ? sanitize_text_field( $input['position'] )
                 : 'bottom-right';
+
+            $validated_input['interval_min'] = isset( $input['interval_min'] )
+                ? absint( $input['interval_min'] )
+                : 20;
 
             return $validated_input;
         }

@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Wellness Reminder
  * Plugin URI: https://wordpress.org/plugins/wellness-reminder
- * Description: Displays customizable wellness reminders that encourage visitors to stand up, drink water, stretch, and rest their eyes at regular intervals.
- * Version: 1.0.0
+ * Description: Displays customizable wellness reminders that encourage visitors to stand up, drink water, and rest their eyes at regular intervals.
+ * Version: 1.1.0
  * Requires at least: 5.6
  * Requires PHP: 7.0
  * Author: Mc Glenn Tangalin
@@ -60,8 +60,31 @@ if( !class_exists( 'Wellness_Reminder' ) ){
 
                 $wr_options = get_option( 'wr_settings' );
 
-                // Don't load anything if the water reminder is turned off.
-                if ( empty( $wr_options['water']['enabled'] ) ) {
+                $reminders = array();
+
+                if ( ! empty( $wr_options['water']['enabled'] ) ) {
+                    $reminders[] = array(
+                        'key'     => 'water',
+                        'message' => $wr_options['water']['message'],
+                    );
+                }
+
+                if ( ! empty( $wr_options['stand']['enabled'] ) ) {
+                    $reminders[] = array(
+                        'key'     => 'stand',
+                        'message' => $wr_options['stand']['message'],
+                    );
+                }
+
+                if ( ! empty( $wr_options['eyes']['enabled'] ) ) {
+                    $reminders[] = array(
+                        'key'     => 'eyes',
+                        'message' => $wr_options['eyes']['message'],
+                    );
+                }
+
+                // Don't load anything if every reminder type is turned off.
+                if ( empty( $reminders ) ) {
                     return;
                 }
 
@@ -69,8 +92,8 @@ if( !class_exists( 'Wellness_Reminder' ) ){
                 wp_enqueue_script( 'wr-script', WR_PLUGIN_URL . 'assets/js/wellness-reminder.js', array(), WR_VERSION, true );
 
                 wp_localize_script( 'wr-script', 'wrSettings', array(
-                    'message'     => $wr_options['water']['message'],
-                    'intervalMin' => $wr_options['water']['interval_min'],
+                    'reminders'   => $reminders,
+                    'intervalMin' => $wr_options['interval_min'],
                     'position'    => $wr_options['position'],
                 ) );
             } );
@@ -81,7 +104,7 @@ if( !class_exists( 'Wellness_Reminder' ) ){
          */
         public function define_constants(){
             // Path/URL to root of this plugin, with trailing slash.
-            define( 'WR_VERSION', '1.0.0' );          // bump this when you change CSS/JS, busts browser cache
+            define( 'WR_VERSION', '1.1.0' );          // bump this when you change CSS/JS, busts browser cache
             define( 'WR_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );  // filesystem path, for require/include
             define( 'WR_PLUGIN_URL', plugin_dir_url( __FILE__ ) );   // URL, for enqueueing CSS/JS
             define( 'WR_PLUGIN_FILE', __FILE__ );      // handy for register_activation_hook, get_plugin_data, etc.
